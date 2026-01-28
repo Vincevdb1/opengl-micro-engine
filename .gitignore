@@ -264,7 +264,9 @@ x64
 
 .vs
 
-# Build output
+# Nix / direnv
+result
+.direnv/
 build/
 
 # Editor tools (clangd)

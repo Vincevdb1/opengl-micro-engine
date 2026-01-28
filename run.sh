@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the demo and start it. Needs CMake, Ninja, GLFW and a C++ compiler.
+# Build the demo and start it. Run inside the dev shell (nix develop or direnv).
 set -euo pipefail
 
 cd "$(dirname "$0")"
