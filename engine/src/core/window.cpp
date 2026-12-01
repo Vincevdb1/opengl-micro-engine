@@ -10,9 +10,14 @@ namespace engine {
 Window::Window(const WindowConfig &config) : title_(config.title) {
     if (!glfwInit())
         throw std::runtime_error("failed to initialize GLFW");
+#ifdef __EMSCRIPTEN__
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
+#else
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+#endif
     glfwWindowHint(GLFW_RESIZABLE, config.resizable ? GLFW_TRUE : GLFW_FALSE);
 
     window_ = glfwCreateWindow(config.width, config.height, config.title.c_str(), nullptr, nullptr);

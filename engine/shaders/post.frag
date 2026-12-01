@@ -14,26 +14,26 @@ vec2 offsets[9] = vec2[](
 
 // Gaussian blur kernel
 float kernelBlur[9] = float[](
-    1.0 / 16, 2.0 / 16, 1.0 / 16,
-    2.0 / 16, 4.0 / 16, 2.0 / 16,
-    1.0 / 16, 2.0 / 16, 1.0 / 16  
+    1.0 / 16.0, 2.0 / 16.0, 1.0 / 16.0,
+    2.0 / 16.0, 4.0 / 16.0, 2.0 / 16.0,
+    1.0 / 16.0, 2.0 / 16.0, 1.0 / 16.0  
 );
 
 // Laplacian kernel
 float kernelEdge[9] = float[](
-    -1, -1, -1,
-    -1,  8, -1,
-    -1, -1, -1
+    -1.0, -1.0, -1.0,
+    -1.0,  8.0, -1.0,
+    -1.0, -1.0, -1.0
 );
 
 void main() {
     vec3 result = vec3(0.0);
     for (int i = 0; i < 9; i++) {
-        vec3 sample = texture(screenTexture, TexCoords + offsets[i]).rgb;
+        vec3 texel = texture(screenTexture, TexCoords + offsets[i]).rgb;
         if (effect == 1)
-            result += sample * kernelBlur[i];
+            result += texel * kernelBlur[i];
         else if (effect == 2)
-            result += sample * kernelEdge[i];
+            result += texel * kernelEdge[i];
         else
             result = texture(screenTexture, TexCoords).rgb;
     }

@@ -70,8 +70,8 @@ ObjectId PickingPass::pick(const Scene &scene, float aspect, glm::ivec2 windowPi
     glFlush();
     glFinish();
     glReadBuffer(GL_COLOR_ATTACHMENT0);
-    unsigned char data[3] = {0, 0, 0};
-    glReadPixels(windowPixel.x, height_ - 1 - windowPixel.y, 1, 1, GL_RGB, GL_UNSIGNED_BYTE, data);
+    unsigned char data[4] = {0, 0, 0, 0};
+    glReadPixels(windowPixel.x, height_ - 1 - windowPixel.y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
     Framebuffer::bindDefault();
     glEnable(GL_BLEND);

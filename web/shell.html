@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>
+    if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+      location.replace(location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rollercoaster</title>
+  <style>
+    @font-face {
+      font-family: 'Manrope';
+      src: url('/fonts/Manrope-Variable-latin.woff2') format('woff2');
+      font-weight: 200 800;
+      font-display: swap;
+    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #030303; color: #f7f7f7; font-family: 'Manrope', sans-serif; }
+    canvas { display: block; outline: none; }
+    #status {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: #f7f7f7; font-size: 14px; pointer-events: none; text-align: center; padding: 16px;
+    }
+    #back, #controls, #touch-note {
+      position: fixed; z-index: 10; background: rgba(3, 3, 3, 0.8); border: 1px solid rgba(247, 247, 247, 0.2);
+      border-radius: 8px; font-size: 14px; line-height: 1.5;
+    }
+    #back {
+      top: 16px; left: 16px; padding: 8px 14px; color: #ffe6ed; text-decoration: none;
+    }
+    #back:hover, #back:focus-visible { border-color: #ffe6ed; }
+    #controls {
+      left: 16px; bottom: 16px; max-width: min(360px, calc(100vw - 64px)); padding: 12px 40px 12px 16px;
+    }
+    #controls h2 { margin: 0 0 6px; font-size: 14px; color: #ffe6ed; }
+    #controls ul { margin: 0; padding-left: 18px; }
+    #controls[hidden] { display: none; }
+    #controls-close {
+      position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0;
+      background: none; border: 0; border-radius: 6px; color: #f7f7f7; font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+    }
+    #controls-close:hover, #controls-close:focus-visible { color: #ffe6ed; }
+    #touch-note {
+      display: none; margin: 0; left: 16px; right: 16px; top: 64px; padding: 10px 14px; text-align: center;
+    }
+    @media (hover: none), (pointer: coarse) {
+      #touch-note { display: block; }
+      #controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="status">Loading…</div>
+  <a id="back" href="/project/opengl-micro-engine">Back to the project</a>
+  <div id="controls">
+    <h2>Controls</h2>
+    <ul>
+      <li>WASD to move, space and ctrl for up and down, shift to go faster</li>
+      <li>hold left mouse to look around</li>
+      <li>C rides along in the cart</li>
+      <li>up and down arrows change the cart speed</li>
+      <li>1, 2, 3 switch between no effect, blur and edges</li>
+      <li>B turns bloom on or off</li>
+      <li>T pauses the day-night cycle, N jumps between day and night.</li>
+    </ul>
+    <button id="controls-close" type="button" aria-label="Close controls">&times;</button>
+  </div>
+  <p id="touch-note">This demo needs a keyboard and mouse. On this device you can watch the ride.</p>
+  <script>
+    const status = document.getElementById('status');
+    const controls = document.getElementById('controls');
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      setStatus: (text) => { status.textContent = text || ''; },
+      onAbort: () => { status.textContent = 'The demo stopped with an error. See the browser console.'; },
+      postRun: [() => {
+        Module.glfwMakeCanvasResizable('#canvas', 'window');
+        status.textContent = '';
+        Module.canvas.focus();
+      }],
+    };
+    if (!document.createElement('canvas').getContext('webgl2')) {
+      status.textContent = 'This demo needs WebGL 2, which this browser does not support.';
+    }
+    const closeControls = () => {
+      controls.hidden = true;
+      Module.canvas.focus();
+    };
+    document.getElementById('controls-close').addEventListener('click', closeControls);
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !controls.hidden) closeControls();
+      else if (event.ctrlKey && !event.target.closest('#controls, #back')) event.preventDefault();
+    });
+    let ctrlHeld = false;
+    window.addEventListener('keydown', (event) => { if (event.key === 'Control') ctrlHeld = true; });
+    window.addEventListener('keyup', (event) => { if (event.key === 'Control') ctrlHeld = false; });
+    window.addEventListener('blur', () => { ctrlHeld = false; });
+    window.addEventListener('beforeunload', (event) => {
+      if (!ctrlHeld) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

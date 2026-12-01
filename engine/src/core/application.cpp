@@ -2,6 +2,10 @@
 
 #include <GLFW/glfw3.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
+
 #include <algorithm>
 #include <cstdio>
 #include <utility>
@@ -23,7 +27,7 @@ int Application::run() {
     double previous = glfwGetTime();
     double fpsStart = previous;
     int fpsFrames = 0;
-    while (!window_.shouldClose()) {
+    auto frame = [this, previous, fpsStart, fpsFrames]() mutable {
         const double now = glfwGetTime();
         const float dt = std::min(static_cast<float>(now - previous), kMaxFrameTime);
         previous = now;
@@ -44,7 +48,15 @@ int Application::run() {
             fpsStart = now;
             fpsFrames = 0;
         }
-    }
+    };
+#ifdef __EMSCRIPTEN__
+    // run() never returns here and its stack gets reused, so the frame lives on the heap.
+    auto *loop = new decltype(frame)(frame);
+    emscripten_set_main_loop_arg([](void *arg) { (*static_cast<decltype(frame) *>(arg))(); }, loop, 0, true);
+#else
+    while (!window_.shouldClose())
+        frame();
+#endif
     return 0;
 }
 

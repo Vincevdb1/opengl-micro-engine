@@ -44,7 +44,10 @@
           libGL
           libx11
           clang-tools
+          emscripten
         ];
+
+        GLM_INCLUDE_DIR = "${pkgs.glm}/include";
 
         shellHook = ''
           # This allows the compiled binary to find the graphics drivers
@@ -54,6 +57,14 @@
           if [ -e /dev/dxg ] && [ -d /usr/lib/wsl/lib ]; then
             export LD_LIBRARY_PATH="/usr/lib/wsl/lib:$LD_LIBRARY_PATH"
             export GALLIUM_DRIVER=d3d12
+          fi
+
+          # Emscripten needs a writable cache; the one in the Nix store is read-only.
+          export EM_CACHE="''${XDG_CACHE_HOME:-$HOME/.cache}/emscripten-${pkgs.emscripten.version}"
+          if [ ! -d "$EM_CACHE" ]; then
+            mkdir -p "$EM_CACHE"
+            cp -r ${pkgs.emscripten}/share/emscripten/cache/. "$EM_CACHE"/
+            chmod -R u+w "$EM_CACHE"
           fi
         '';
       };

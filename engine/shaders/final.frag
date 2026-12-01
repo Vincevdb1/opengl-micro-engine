@@ -4,7 +4,7 @@ in vec2 TexCoords;
 uniform sampler2D scene;
 uniform sampler2D bloomBlur;
 uniform float bloomIntensity;
-uniform float exposure = 1.0;
+uniform float exposure;
 
 // Filmic tone curve (Narkowicz ACES fit): more contrast and saturation than Reinhard.
 vec3 acesFilm(vec3 x) {
