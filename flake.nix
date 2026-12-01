@@ -15,11 +15,11 @@
         libGL
         libxkbcommon
         wayland
-        xorg.libX11
-        xorg.libXcursor
-        xorg.libXinerama
-        xorg.libXrandr
-        xorg.libXi
+        libx11
+        libxcursor
+        libxinerama
+        libxrandr
+        libxi
       ];
     in
     {
@@ -42,7 +42,7 @@
           glfw3
           glm
           libGL
-          xorg.libX11
+          libx11
           clang-tools
         ];
 
