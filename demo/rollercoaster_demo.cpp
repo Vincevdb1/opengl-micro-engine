@@ -212,7 +212,7 @@ constexpr std::array<glm::vec3, 4> kScreenCorners{
 void printControls() {
     std::cout << "Controls:\n"
                  "  WASD          fly the camera (Shift: faster, Space / Ctrl: up / down)\n"
-                 "  Left drag     look around\n"
+                 "  Left click    look around (Escape: stop)\n"
                  "  C             ride the track / free camera\n"
                  "  Up / Down     faster / slower\n"
                  "  Left click    the red button at the station switches the track at the end of the lap\n"
@@ -261,10 +261,9 @@ RollercoasterDemo::TrackPoint RollercoasterDemo::trackPoint(float t) const {
 }
 
 void RollercoasterDemo::update(float dt) {
-    input().setCursorMode(GLFW_CURSOR_DISABLED);
-
     if (input().wasKeyPressed(GLFW_KEY_C)) {
         povMode_ = !povMode_;
+        input().setCursorMode(GLFW_CURSOR_NORMAL);
         if (povMode_)
             savedCamera_ = camera_;
         else
@@ -322,8 +321,8 @@ void RollercoasterDemo::render() {
     scene_.camera = camera_;
     placeCart();
 
-    // 1. Picking pass, only on a left click (in any camera mode)
-    if (input().wasMousePressed(GLFW_MOUSE_BUTTON_LEFT)) {
+    // 1. Picking pass, only on a left click with a free cursor
+    if (input().wasMousePressed(GLFW_MOUSE_BUTTON_LEFT) && (povMode_ || !flyController_.looking())) {
         // The cursor is in screen coordinates; the picking buffer is in framebuffer pixels.
         const glm::dvec2 cursor = input().cursorPosition();
         const glm::dvec2 scale(static_cast<double>(pixelWidth) / window().width(),

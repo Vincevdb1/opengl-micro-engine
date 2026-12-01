@@ -44,6 +44,8 @@ glm::dvec2 Input::cursorPosition() const {
     return position;
 }
 
+int Input::cursorMode() const { return glfwGetInputMode(window_, GLFW_CURSOR); }
+
 void Input::setCursorMode(int glfwMode) { glfwSetInputMode(window_, GLFW_CURSOR, glfwMode); }
 
 void Input::setCursorPosition(glm::dvec2 position) { glfwSetCursorPos(window_, position.x, position.y); }

@@ -25,36 +25,34 @@ void FlyCameraController::update(Camera &camera, Input &input, const Window &win
     if (input.isKeyDown(GLFW_KEY_LEFT_CONTROL))
         camera.position += speed * -camera.up;
 
-    const int width = window.width();
-    const int height = window.height();
-    if (input.isMouseDown(GLFW_MOUSE_BUTTON_LEFT)) {
-        input.setCursorMode(GLFW_CURSOR_HIDDEN);
-
-        const glm::dvec2 center(width / 2, height / 2);
-        if (firstClick_) {
-            input.setCursorPosition(center);
-            firstClick_ = false;
-        }
-
-        // Cursor offset from the window center, scaled to degrees.
-        const glm::dvec2 mouse = input.cursorPosition();
-        const float rotX = sensitivity * static_cast<float>(mouse.y - center.y) / height;
-        const float rotY = sensitivity * static_cast<float>(mouse.x - center.x) / width;
-
-        const glm::vec3 newOrientation = glm::rotate(camera.orientation, glm::radians(-rotX),
-                                                     glm::normalize(glm::cross(camera.orientation, camera.up)));
-        // Limit the vertical angle.
-        if (std::abs(glm::angle(newOrientation, camera.up) - glm::radians(90.0f)) <= glm::radians(85.0f))
-            camera.orientation = newOrientation;
-
-        camera.orientation = glm::rotate(camera.orientation, glm::radians(-rotY), camera.up);
-
-        // Keep the cursor in the middle so it does not roam around.
-        input.setCursorPosition(center);
-    } else {
-        input.setCursorMode(GLFW_CURSOR_NORMAL);
-        firstClick_ = true;
+    // In the browser the pointer lock ends on Escape by itself, so read the mode back each frame.
+    looking_ = input.cursorMode() == GLFW_CURSOR_DISABLED;
+    if (!looking_) {
+        hasLastCursor_ = false;
+        if (input.wasMousePressed(GLFW_MOUSE_BUTTON_LEFT))
+            input.setCursorMode(GLFW_CURSOR_DISABLED);
+        return;
     }
+    if (input.wasKeyPressed(GLFW_KEY_ESCAPE)) {
+        input.setCursorMode(GLFW_CURSOR_NORMAL);
+        return;
+    }
+
+    const glm::dvec2 mouse = input.cursorPosition();
+    const glm::dvec2 delta = hasLastCursor_ ? mouse - lastCursor_ : glm::dvec2(0.0);
+    lastCursor_ = mouse;
+    hasLastCursor_ = true;
+    // Cursor movement since the last frame, scaled to degrees.
+    const float rotX = sensitivity * static_cast<float>(delta.y) / window.height();
+    const float rotY = sensitivity * static_cast<float>(delta.x) / window.width();
+
+    const glm::vec3 newOrientation = glm::rotate(camera.orientation, glm::radians(-rotX),
+                                                 glm::normalize(glm::cross(camera.orientation, camera.up)));
+    // Limit the vertical angle.
+    if (std::abs(glm::angle(newOrientation, camera.up) - glm::radians(90.0f)) <= glm::radians(85.0f))
+        camera.orientation = newOrientation;
+
+    camera.orientation = glm::rotate(camera.orientation, glm::radians(-rotY), camera.up);
 }
 
 } // namespace engine

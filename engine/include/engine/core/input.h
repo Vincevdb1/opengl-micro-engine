@@ -43,6 +43,7 @@ class Input {
     bool wasMousePressed(int button) const { return mouseState(button).wasPressed(); }
 
     glm::dvec2 cursorPosition() const;
+    int cursorMode() const;
     void setCursorMode(int glfwMode);
     void setCursorPosition(glm::dvec2 position);
 
